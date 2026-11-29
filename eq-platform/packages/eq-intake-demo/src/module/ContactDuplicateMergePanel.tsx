@@ -32,6 +32,8 @@ export interface ContactDuplicateMergePanelProps {
   supabase?: SupabaseLikeClient | null;
   /** Host-computed, manager-only by default — same posture as canMergeSites. */
   canMergeContacts?: boolean;
+  /** See IntakeModuleProps.canEditCanonical — without it the flags are read-only. */
+  canEditCanonical?: boolean;
   /** Called after a merge actually moves canonical data — see RemediationQueueProps.onDataChanged. */
   onDataChanged?: () => void;
 }
@@ -143,9 +145,9 @@ function MergePanel({
 // clean fit for the plain confirm/cancel/preview actions; forcing the
 // toggle group into it would lose the highlight states, not gain consistency.
 
-function ContactAdvisoryPanel({
+export function ContactAdvisoryPanel({
   summary, onAdjudicate, saving, errors, onAskAi, aiSuggest, aiBusy, aiErr,
-  canMergeContacts, mergePreviews, mergePreviewBusy, mergeBusy, mergeErrors, merged,
+  canMergeContacts, canEditCanonical, mergePreviews, mergePreviewBusy, mergeBusy, mergeErrors, merged,
   onPreviewMerge, onCancelPreviewMerge, onConfirmMerge,
 }: {
   summary: ContactAdvisorySummary;
@@ -157,6 +159,7 @@ function ContactAdvisoryPanel({
   aiBusy: Record<string, boolean>;
   aiErr: Record<string, boolean>;
   canMergeContacts?: boolean;
+  canEditCanonical?: boolean;
   mergePreviews: Record<string, ContactMergePreview>;
   mergePreviewBusy: Record<string, boolean>;
   mergeBusy: Record<string, boolean>;
@@ -202,7 +205,7 @@ function ContactAdvisoryPanel({
 
   const renderRow = (it: ContactAdvisoryItem) => {
     const canChangeAnswer = it.verdict != null && !merged[it.id] && !it.already_merged;
-    const showButtons = it.verdict == null || editingId === it.id;
+    const showButtons = !!canEditCanonical && (it.verdict == null || editingId === it.id);
     return (
       <li key={it.id} className="eq-advisory-item">
         <div className="eq-advisory-item__row">
@@ -218,7 +221,7 @@ function ContactAdvisoryPanel({
             <span className="eq-advisory-item__verdict-note">
               · {it.auto_merged ? "handled automatically" : `you said: ${VERDICT_LABEL[it.verdict]}`}
               {!it.auto_merged && it.verdict_note ? <> — &ldquo;{it.verdict_note}&rdquo;</> : null}
-              {canChangeAnswer && (
+              {canChangeAnswer && canEditCanonical && (
                 <button
                   type="button"
                   className="eq-advisory-item__change-btn"
@@ -231,7 +234,10 @@ function ContactAdvisoryPanel({
           )}
         </div>
         <div className="eq-advisory-item__controls">
-          {!showButtons && (
+          {!canEditCanonical && it.verdict == null && (
+            <span className="eq-merge-panel__hint">Ask a manager or supervisor to answer this</span>
+          )}
+          {!showButtons && it.verdict != null && (
             <MergePanel
               item={it}
               canMerge={!!canMergeContacts}
@@ -425,7 +431,7 @@ function ContactAdvisoryPanel({
   );
 }
 
-export function ContactDuplicateMergePanel({ supabase, canMergeContacts, onDataChanged }: ContactDuplicateMergePanelProps): JSX.Element | null {
+export function ContactDuplicateMergePanel({ supabase, canMergeContacts, canEditCanonical, onDataChanged }: ContactDuplicateMergePanelProps): JSX.Element | null {
   const [advisory,   setAdvisory]   = useState<ContactAdvisorySummary | null>(null);
   const [adjSaving,  setAdjSaving]  = useState<Record<string, boolean>>({});
   const [adjErrors,  setAdjErrors]  = useState<Record<string, boolean>>({});
@@ -516,7 +522,7 @@ export function ContactDuplicateMergePanel({ supabase, canMergeContacts, onDataC
 
   const handleAdjudicate = useCallback(
     async (advisoryId: string, verdict: ContactVerdict, note?: string) => {
-      if (!supabase) return;
+      if (!supabase || !canEditCanonical) return;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const sb = supabase as any;
       setAdjSaving((s) => ({ ...s, [advisoryId]: true }));
@@ -573,7 +579,7 @@ export function ContactDuplicateMergePanel({ supabase, canMergeContacts, onDataC
         });
       }
     },
-    [supabase],
+    [supabase, canEditCanonical],
   );
 
   const handleAskAi = useCallback(
@@ -706,6 +712,7 @@ export function ContactDuplicateMergePanel({ supabase, canMergeContacts, onDataC
         aiBusy={aiBusy}
         aiErr={aiErr}
         canMergeContacts={canMergeContacts}
+        canEditCanonical={canEditCanonical}
         mergePreviews={mergePreviews}
         mergePreviewBusy={mergePreviewBusy}
         mergeBusy={mergeBusy}

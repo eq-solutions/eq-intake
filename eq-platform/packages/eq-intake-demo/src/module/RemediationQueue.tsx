@@ -509,8 +509,8 @@ export function RemediationQueue({ supabase, canMergeSites, canEditCanonical, te
 
       {error && <div role="alert" className="eq-intake-alert">{error}</div>}
 
-      <DuplicateMergePanel supabase={supabase} canMergeSites={canMergeSites} onDataChanged={onDataChanged} />
-      <ContactDuplicateMergePanel supabase={supabase} canMergeContacts={canMergeSites} onDataChanged={onDataChanged} />
+      <DuplicateMergePanel supabase={supabase} canMergeSites={canMergeSites} canEditCanonical={canEditCanonical} onDataChanged={onDataChanged} />
+      <ContactDuplicateMergePanel supabase={supabase} canMergeContacts={canMergeSites} canEditCanonical={canEditCanonical} onDataChanged={onDataChanged} />
 
       {(items ?? []).length === 0 && !error && (
         <div className="eq-queue__empty">Queue is clear. Nothing needs your eyes.</div>
