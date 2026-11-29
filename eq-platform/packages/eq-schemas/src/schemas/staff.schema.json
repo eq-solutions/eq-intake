@@ -58,14 +58,14 @@
     "phone": {
       "type": ["string", "null"],
       "description": "Primary mobile. Stored as E.164 where possible (e.g. +61412345678).",
-      "x-eq-source-aliases": ["mobile", "phone_number", "cell", "contact_number", "ph"],
+      "x-eq-source-aliases": ["mobile", "phone_number", "cell", "contact_number", "ph", "mob"],
       "x-eq-coerce": "phone-au"
     },
     "employment_type": {
       "type": "string",
       "enum": ["employee", "subcontractor", "labour_hire", "casual", "apprentice"],
       "description": "Engagement type. Drives leave entitlements, charge-out treatment, compliance requirements.",
-      "x-eq-source-aliases": ["type", "engagement", "employment", "employee_type", "category"],
+      "x-eq-source-aliases": ["type", "engagement", "employment", "employee_type", "category", "emp_type"],
       "x-eq-enum-aliases": {
         "employee": ["full-time", "ft", "permanent", "perm", "fulltime", "salaried"],
         "subcontractor": ["sub", "subbie", "contractor", "subcontract", "sub-contractor"],
