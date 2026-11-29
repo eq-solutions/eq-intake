@@ -28,6 +28,8 @@ export interface DuplicateMergePanelProps {
   supabase?: SupabaseLikeClient | null;
   /** See IntakeModuleProps.canMergeSites — host-computed, manager-only by default. */
   canMergeSites?: boolean;
+  /** See IntakeModuleProps.canEditCanonical — without it the flags are read-only. */
+  canEditCanonical?: boolean;
   /** Called after a merge actually moves canonical data — see RemediationQueueProps.onDataChanged. */
   onDataChanged?: () => void;
 }
@@ -119,9 +121,9 @@ function MergePanel({
   );
 }
 
-function SiteAdvisoryPanel({
+export function SiteAdvisoryPanel({
   summary, onAdjudicate, saving, errors, onAskAi, aiSuggest, aiBusy, aiErr,
-  canMergeSites, mergePreviews, mergePreviewBusy, mergeBusy, mergeErrors, merged,
+  canMergeSites, canEditCanonical, mergePreviews, mergePreviewBusy, mergeBusy, mergeErrors, merged,
   onPreviewMerge, onCancelPreviewMerge, onConfirmMerge,
 }: {
   summary: SiteAdvisorySummary;
@@ -133,6 +135,7 @@ function SiteAdvisoryPanel({
   aiBusy: Record<string, boolean>;
   aiErr: Record<string, boolean>;
   canMergeSites?: boolean;
+  canEditCanonical?: boolean;
   mergePreviews: Record<string, SiteMergePreview>;
   mergePreviewBusy: Record<string, boolean>;
   mergeBusy: Record<string, boolean>;
@@ -184,7 +187,7 @@ function SiteAdvisoryPanel({
 
   const renderRow = (it: SiteAdvisoryItem) => {
     const canChangeAnswer = it.verdict != null && !merged[it.id];
-    const showButtons = it.verdict == null || editingId === it.id;
+    const showButtons = !!canEditCanonical && (it.verdict == null || editingId === it.id);
     return (
       <li key={it.id} className="eq-advisory-item">
         <div className="eq-advisory-item__row">
@@ -200,7 +203,7 @@ function SiteAdvisoryPanel({
             <span className="eq-advisory-item__verdict-note">
               · you said: {VERDICT_LABEL[it.verdict]}
               {it.verdict_note ? <> — &ldquo;{it.verdict_note}&rdquo;</> : null}
-              {canChangeAnswer && (
+              {canChangeAnswer && canEditCanonical && (
                 <button
                   type="button"
                   className="eq-advisory-item__change-btn"
@@ -213,7 +216,10 @@ function SiteAdvisoryPanel({
           )}
         </div>
         <div className="eq-advisory-item__controls">
-          {!showButtons && (
+          {!canEditCanonical && it.verdict == null && (
+            <span className="eq-merge-panel__hint">Ask a manager or supervisor to answer this</span>
+          )}
+          {!showButtons && it.verdict != null && (
             <MergePanel
               item={it}
               canMerge={!!canMergeSites}
@@ -407,7 +413,7 @@ function SiteAdvisoryPanel({
   );
 }
 
-export function DuplicateMergePanel({ supabase, canMergeSites, onDataChanged }: DuplicateMergePanelProps): JSX.Element | null {
+export function DuplicateMergePanel({ supabase, canMergeSites, canEditCanonical, onDataChanged }: DuplicateMergePanelProps): JSX.Element | null {
   const [advisory,   setAdvisory]   = useState<SiteAdvisorySummary | null>(null);
   const [adjSaving,  setAdjSaving]  = useState<Record<string, boolean>>({});
   const [adjErrors,  setAdjErrors]  = useState<Record<string, boolean>>({});
@@ -500,7 +506,7 @@ export function DuplicateMergePanel({ supabase, canMergeSites, onDataChanged }: 
   // missing) we flag it inline and leave the buttons — nothing else breaks.
   const handleAdjudicate = useCallback(
     async (advisoryId: string, verdict: SiteVerdict, note?: string) => {
-      if (!supabase) return;
+      if (!supabase || !canEditCanonical) return;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const sb = supabase as any;
       setAdjSaving((s) => ({ ...s, [advisoryId]: true }));
@@ -557,7 +563,7 @@ export function DuplicateMergePanel({ supabase, canMergeSites, onDataChanged }: 
         });
       }
     },
-    [supabase],
+    [supabase, canEditCanonical],
   );
 
   // Ask Claude for a suggested verdict + a plain-English reason on a flagged row.
@@ -693,6 +699,7 @@ export function DuplicateMergePanel({ supabase, canMergeSites, onDataChanged }: 
         aiBusy={aiBusy}
         aiErr={aiErr}
         canMergeSites={canMergeSites}
+        canEditCanonical={canEditCanonical}
         mergePreviews={mergePreviews}
         mergePreviewBusy={mergePreviewBusy}
         mergeBusy={mergeBusy}
