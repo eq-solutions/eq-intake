@@ -171,6 +171,16 @@ describe("inferMapping: staff start date headings", () => {
   });
 });
 
+describe("inferMapping: short staff headings", () => {
+  it.each([
+    ["Mob", "phone"],
+    ["Emp type", "employment_type"],
+  ])('matches "%s" to %s', (heading, field) => {
+    const mapping = inferMapping([heading], staffSchema as unknown as Parameters<typeof inferMapping>[1]);
+    expect(mapping[heading]).toBe(field);
+  });
+});
+
 describe("inferMapping", () => {
   it("maps SimPRO Customer ID → external_id via x-eq-source-aliases", () => {
     // Pull the real customer schema via the same import path the helper uses
