@@ -90,7 +90,7 @@
       "type": ["string", "null"],
       "format": "date",
       "description": "Date the person started with the business. ISO 8601 (YYYY-MM-DD).",
-      "x-eq-source-aliases": ["hire_date", "commenced", "date_hired", "join_date", "started"],
+      "x-eq-source-aliases": ["hire_date", "commenced", "date_hired", "join_date", "started", "start"],
       "x-eq-coerce": "date"
     },
     "end_date": {

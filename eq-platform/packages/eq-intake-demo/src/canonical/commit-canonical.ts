@@ -310,6 +310,14 @@ export function inferMapping(
     const hit = aliasIndex.get(norm(h));
     mapping[h] = hit ?? null;
   }
+  // A bare "Start" can also mean a shift time. When another column already
+  // fills start_date, leave "Start" unmatched so it can't overwrite the date.
+  const startDateHeaders = headers.filter((h) => mapping[h] === "start_date");
+  if (startDateHeaders.some((h) => norm(h) !== "start")) {
+    for (const h of startDateHeaders) {
+      if (norm(h) === "start") mapping[h] = null;
+    }
+  }
   return mapping;
 }
 

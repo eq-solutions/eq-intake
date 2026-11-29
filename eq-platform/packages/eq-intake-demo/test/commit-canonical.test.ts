@@ -33,6 +33,7 @@ import {
   type SupabaseLikeClient,
   type StageCommitFn,
 } from "../src/canonical/commit-canonical.js";
+import staffSchema from "@eq/schemas/schemas/staff.schema.json";
 
 // ---------------------------------------------------------------------------
 // Mock Supabase client
@@ -153,6 +154,22 @@ const CUSTOMER_SHEET = {
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
+
+describe("inferMapping: staff start date headings", () => {
+  it.each(["Start", "Start Date"])('matches "%s" to start_date', (heading) => {
+    const mapping = inferMapping([heading], staffSchema as unknown as Parameters<typeof inferMapping>[1]);
+    expect(mapping[heading]).toBe("start_date");
+  });
+
+  it.each([
+    [["Start Date", "Start"]],
+    [["Start", "Start Date"]],
+  ])('prefers "Start Date" over a bare "Start" (%j)', (headers) => {
+    const mapping = inferMapping(headers, staffSchema as unknown as Parameters<typeof inferMapping>[1]);
+    expect(mapping["Start Date"]).toBe("start_date");
+    expect(mapping["Start"]).toBeNull();
+  });
+});
 
 describe("inferMapping", () => {
   it("maps SimPRO Customer ID → external_id via x-eq-source-aliases", () => {
