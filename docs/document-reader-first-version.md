@@ -1,0 +1,73 @@
+# Document reader that learns from corrections: first version
+
+Status: proposal, 2026-12-02. Nothing here is built.
+
+## What it does
+
+1. You drop in a PDF or photo.
+2. AI suggests what type of document it is and which fields it found.
+3. You tick, rename, fix or add fields.
+4. It saves that as a **recipe** for that document type, for your company only.
+5. The next document of that type is read with the recipe, and you fix less.
+
+"Learning" means the recipe keeps your field list and past corrections and shows
+them to the AI as examples. No model is trained. Deleting a recipe undoes it.
+
+## Step 1: prove it learns, before building any screen
+
+A script in this repo, run on one document type.
+
+- **Input:** 10 real documents of one type, kept outside the repo, never committed.
+  Send them to the AI only once Royce has agreed to that for this type.
+- **Run A:** read all 10 with no recipe.
+- **Run B:** correct documents 1 to 3, build the recipe, read documents 4 to 10.
+- **Measure:** wrong or missing fields per document on 4 to 10, Run B against Run A.
+- **Pass:** at least half as many fixes. **Fail:** stop here.
+- **Output:** a spreadsheet of the values read, plus the two scores.
+- **No database writes, no schema change, no deploy.**
+
+## Step 2: only if step 1 passes
+
+A screen in EQ Intake (in Shell): drop, review, correct, save recipe, export to
+a spreadsheet.
+
+| Piece | Where | Note |
+|---|---|---|
+| Review screen | eq-intake module, mounted by eq-shell | |
+| Reading | eq-shell background function, as certificate import does | The browser relay limits requests to 512 KB and about 22 seconds, too small for scans |
+| Recipe store | New per-company table | eq-shell tenant migration; never added from this repo |
+| Spending limit | Per company, per day | Required before real use |
+| Access | `intake.import` permission | Same gate as Intake today |
+
+## Step 3: later, one decision at a time
+
+Saving into records that already exist (assets, sites and so on), with your
+approval on each document. A new kind of record needs its own build.
+
+## What can be reused
+
+| Have | State |
+|---|---|
+| AI read into a given list of fields (`AIProvider.extract`, `parsePhoto`) | In code. PDF path looks broken, see below |
+| Certificate import: upload, background read, check, results | In Shell code. Not tested for this plan |
+| Remembered spreadsheet column layouts | Live on SKS; 0 saved layouts on 2026-12-02 |
+| Free-form fields, corrections as examples, recipes | Not found |
+
+## Fix first
+
+`eq-ai/src/anthropic.ts` `extract()` sends every file as an `image` block,
+including `application/pdf`. The AI service expects PDFs as a `document` block,
+so PDF reads through this path should be refused. Shell's vendored copy has the
+same code, and certificate import calls it with PDFs. This comes from reading the
+code; no request was sent to confirm it.
+
+## Limits
+
+- Reads most documents; handwriting and poor scans will need more fixes.
+- Long PDFs may need splitting: one read returns at most 8192 tokens.
+- Recipes are never shared between companies.
+
+## Decision needed
+
+Which document type to test first. Pick one that arrives often, has the same
+facts each time, and that someone types in by hand today.
