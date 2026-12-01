@@ -91,5 +91,9 @@ from yet. Proposed change to step 1:
    corrections for that supplier as examples, using the existing reader and scorer.
 4. Same pass mark: at least half as many fixes.
 
-Not yet agreed by Royce. Nothing is sent to the AI service until the script is
-run by hand.
+Agreed by Royce 2026-12-02. The script is in
+[eq-shell#3683](https://github.com/eq-solutions/eq-shell/pull/3683)
+(`pnpm supplier-quote:learning`). Shell has no screen for editing quote lines,
+so corrections are made in a spreadsheet the script writes. It only reads the
+database, and nothing is sent to the AI service without `--send-to-ai`. It has
+been run against invented data only.
