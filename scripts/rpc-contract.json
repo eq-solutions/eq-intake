@@ -38,16 +38,11 @@
     },
     "eq_archive_duplicate_record": {
       "liveOn": [
-        "ehow"
-      ],
-      "knownGap": {
-        "missingOn": [
-          "zaap",
-          "graft",
-          "mep"
-        ],
-        "why": "Archive duplicate. Exists on ehow only (eq-shell migration 0421 note)."
-      }
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
     },
     "eq_check_intake_rate_limit": {
       "liveOn": [
@@ -191,16 +186,11 @@
     },
     "eq_quality_upsert_alert": {
       "liveOn": [
-        "ehow"
-      ],
-      "knownGap": {
-        "missingOn": [
-          "zaap",
-          "graft",
-          "mep"
-        ],
-        "why": "Licence expiry alerts. OPEN: not live outside ehow."
-      }
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
     },
     "eq_queue_close_event": {
       "liveOn": [
@@ -324,29 +314,19 @@
     },
     "eq_tidy_commit_fixes": {
       "liveOn": [
-        "ehow"
-      ],
-      "knownGap": {
-        "missingOn": [
-          "zaap",
-          "graft",
-          "mep"
-        ],
-        "why": "Tidy / Guided tidy / cleanup queue save. Exists on ehow only (eq-shell migration 0429 note). OPEN: screens on other tenants may still offer it."
-      }
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
     },
     "eq_tidy_orphan_check": {
       "liveOn": [
-        "ehow"
-      ],
-      "knownGap": {
-        "missingOn": [
-          "zaap",
-          "graft",
-          "mep"
-        ],
-        "why": "Broken-link check. OPEN: not live outside ehow."
-      }
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
     },
     "eq_tidy_orphan_check_admin": {
       "requiredOn": [
