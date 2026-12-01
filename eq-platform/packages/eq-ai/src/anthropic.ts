@@ -228,7 +228,9 @@ export class AnthropicProvider implements AIProvider {
               role: 'user',
               content: [
                 {
-                  type: 'image',
+                  // The API takes PDFs only as a `document` block; an `image`
+                  // block accepts image types alone.
+                  type: input.mediaType === 'application/pdf' ? 'document' : 'image',
                   source: {
                     type: 'base64',
                     media_type: input.mediaType,
