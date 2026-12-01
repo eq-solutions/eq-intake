@@ -195,6 +195,26 @@ describe("AnthropicProvider.extract()", () => {
     expect(globalThis.fetch).toHaveBeenCalledOnce(); // no escalation needed
   });
 
+  it.each([
+    ["application/pdf", "document"],
+    ["image/jpeg", "image"],
+    ["image/png", "image"],
+    ["image/webp", "image"],
+  ])("sends %s as a %s content block", async (mediaType, blockType) => {
+    const fetchMock = vi.fn().mockResolvedValue(fakeAnthropicResponse(VALID_EXTRACT_JSON));
+    globalThis.fetch = fetchMock;
+    const ai = new AnthropicProvider({ apiKey: "test-key" });
+
+    await ai.extract({ ...makeExtractInput(), mediaType });
+
+    const sent = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+    expect(sent.messages[0].content[0]).toEqual({
+      type: blockType,
+      source: { type: "base64", media_type: mediaType, data: makeExtractInput().fileBase64 },
+    });
+    expect(sent.messages[0].content[1].type).toBe("text");
+  });
+
   it("escalates to a stronger model when majority of fields are low-confidence", async () => {
     const lowConfidenceJson = JSON.stringify({
       extracted: { a: "x", b: "y", c: "z" },
