@@ -67,7 +67,18 @@ code; no request was sent to confirm it.
 - Long PDFs may need splitting: one read returns at most 8192 tokens.
 - Recipes are never shared between companies.
 
-## Decision needed
+## Document type for the first test: supplier invoices
 
-Which document type to test first. Pick one that arrives often, has the same
-facts each time, and that someone types in by hand today.
+Chosen by Royce, 2026-12-02.
+
+- **Fields to start with:** supplier name, ABN, invoice number, invoice date, due
+  date, order or job reference, amount before GST, GST, total, and line items
+  (description, quantity, unit price, amount).
+- **Never extracted or saved:** bank account, BSB or card details.
+- **Sample:** 10 invoices, with at least 2 suppliers appearing 3 or more times, so
+  the test shows both a repeat layout and a new one.
+- **Existing invoice reading:** a text search for "supplier invoice" in eq-shell
+  and the Intake packages on 2026-12-02 found none.
+
+Still needed before step 1 runs: the 10 invoices, and Royce's agreement to send
+them to the AI service.
