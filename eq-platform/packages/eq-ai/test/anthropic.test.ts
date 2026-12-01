@@ -221,6 +221,10 @@ describe("AnthropicProvider.extract()", () => {
     const result = await ai.extract(makeExtractInput());
 
     expect(fetchMock).toHaveBeenCalledTimes(2); // first pass + escalated
+    const sent = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body as string));
+    expect(sent[0].temperature).toBe(0);
+    expect(sent[1].model).toBe("claude-opus-4-7");
+    expect(sent[1]).not.toHaveProperty("temperature");
     // Second response wins (higher-confidence sample)
     expect(result.extracted["first_name"]).toBe("Sam");
   });
