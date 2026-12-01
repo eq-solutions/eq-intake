@@ -65,6 +65,11 @@ const DEFAULTS: Required<Omit<AnthropicProviderOptions, 'apiKey' | 'onMetrics'>>
 
 const ANTHROPIC_VERSION = '2023-06-01';
 
+// Newer models (Opus 4.7 onwards) answer 400 to a request that sets
+// `temperature`. List the families that accept it, so a model not named here
+// gets a request without it rather than a rejected one.
+const ACCEPTS_TEMPERATURE = /^claude-(3|sonnet-4|haiku-4|opus-4-[156])(-|$)/;
+
 // ============================================================================
 // PROMPTS — loaded inline as strings (built into the package at compile time)
 // ============================================================================
@@ -524,7 +529,7 @@ export class AnthropicProvider implements AIProvider {
           system: req.system,
           messages: req.messages,
           max_tokens: req.maxTokens,
-          temperature: req.temperature,
+          ...(ACCEPTS_TEMPERATURE.test(req.model) ? { temperature: req.temperature } : {}),
         }),
         signal: controller.signal,
       });

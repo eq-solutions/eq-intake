@@ -72,6 +72,24 @@ describe.skipIf(!HAS_KEY)("AnthropicProvider.map() - REAL API", () => {
   });
 });
 
+// extract() swallows an escalation failure, so a rejected request to the
+// escalation model would go unnoticed. map() sends the same request shape and
+// does throw, so point it at that model.
+describe.skipIf(!HAS_KEY)("AnthropicProvider escalation model - REAL API", () => {
+  it("accepts the request the provider sends", async () => {
+    const ai = new AnthropicProvider({ mapModel: "claude-opus-4-7" });
+
+    const result = await ai.map({
+      targetSchema: SAMPLE_STAFF_SCHEMA,
+      sourceColumns: ["Name", "Mobile", "Type"],
+      sampleRows: SAMPLE_ROWS.slice(0, 2),
+    });
+
+    expect(result.metrics?.success).toBe(true);
+    expect(result.metrics?.model).toBe("claude-opus-4-7");
+  });
+});
+
 if (!HAS_KEY) {
   describe("@eq/ai integration tests", () => {
     it("skipped because ANTHROPIC_API_KEY is not set", () => {
