@@ -182,7 +182,7 @@ export interface EnrichResult {
 export interface AIMetrics {
   /** Provider name e.g. 'anthropic' */
   provider: string;
-  /** Model used e.g. 'claude-sonnet-4-5' */
+  /** Model used e.g. 'claude-sonnet-4-6' */
   model: string;
   /** Input tokens */
   tokensIn: number;

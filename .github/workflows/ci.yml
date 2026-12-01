@@ -116,6 +116,10 @@ jobs:
   rpc-contract:
     name: Database calls exist live (snapshot)
     runs-on: ubuntu-latest
+    # scripts/ is at the repo root, not under the workflow's eq-platform default.
+    defaults:
+      run:
+        working-directory: .
     steps:
       - uses: actions/checkout@v7
 

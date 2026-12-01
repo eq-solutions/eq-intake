@@ -53,8 +53,8 @@ export interface AnthropicProviderOptions {
 }
 
 const DEFAULTS: Required<Omit<AnthropicProviderOptions, 'apiKey' | 'onMetrics'>> = {
-  mapModel: 'claude-sonnet-4-5',
-  extractModel: 'claude-sonnet-4-5',
+  mapModel: 'claude-sonnet-4-6',
+  extractModel: 'claude-sonnet-4-6',
   enrichModel: 'claude-haiku-4-5',
   extractEscalationModel: 'claude-opus-4-7',
   escalationThreshold: 0.6,
