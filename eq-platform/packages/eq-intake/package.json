@@ -35,7 +35,7 @@
     "@eq/schemas": "workspace:*",
     "@eq/validation": "workspace:*",
     "exceljs": "^4.4.0",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.1",
     "unpdf": "0.12.1"
   },
   "devDependencies": {
