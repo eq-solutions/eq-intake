@@ -67,18 +67,29 @@ code; no request was sent to confirm it.
 - Long PDFs may need splitting: one read returns at most 8192 tokens.
 - Recipes are never shared between companies.
 
-## Document type for the first test: supplier invoices
+## Document type for the first test: supplier quotes
 
-Chosen by Royce, 2026-12-02.
+Chosen by Royce, 2026-12-02 (replacing supplier invoices the same day).
 
-- **Fields to start with:** supplier name, ABN, invoice number, invoice date, due
-  date, order or job reference, amount before GST, GST, total, and line items
-  (description, quantity, unit price, amount).
-- **Never extracted or saved:** bank account, BSB or card details.
-- **Sample:** 10 invoices, with at least 2 suppliers appearing 3 or more times, so
-  the test shows both a repeat layout and a new one.
-- **Existing invoice reading:** a text search for "supplier invoice" in eq-shell
-  and the Intake packages on 2026-12-02 found none.
+**eq-shell already reads supplier quotes.** Do not build a second reader.
 
-Still needed before step 1 runs: the 10 invoices, and Royce's agreement to send
-them to the AI service.
+| Found 2026-12-02 | Where |
+|---|---|
+| Reader (model call, PDF sent as a document) | `netlify/functions/_shared/supplier-quote-read-model.ts` |
+| Line corrections | `netlify/functions/_shared/supplier-quote-edit.ts` |
+| Scoring against known answers, run by hand | `scripts/supplier-quote-eval.ts` |
+| Saved on SKS | 86 quotes, 222 lines, 15 suppliers (5 with 3 or more quotes) |
+| Checked or corrected by a person | 1 line |
+| Use of past corrections in later reads | Not found in the quote reader |
+
+So the missing part is learning, and there are almost no corrections to learn
+from yet. Proposed change to step 1:
+
+1. Pick 10 saved quotes from suppliers with 3 or more.
+2. Royce corrects what the reader got wrong. These are the right answers.
+3. A script in **eq-shell** re-reads the later quotes with and without the earlier
+   corrections for that supplier as examples, using the existing reader and scorer.
+4. Same pass mark: at least half as many fixes.
+
+Not yet agreed by Royce. Nothing is sent to the AI service until the script is
+run by hand.
