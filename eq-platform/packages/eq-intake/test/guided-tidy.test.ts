@@ -45,6 +45,18 @@ describe("spelling", () => {
     expect(respell("Lawrence Hargraves", vocab)).toBeNull();
   });
 
+  it("leaves a real word alone even when it sits one letter from a well-used one", () => {
+    const vocab = new Map([["shopping", 3]]);
+    expect(respell("Shipping Terminal", vocab)).toBeNull();
+  });
+
+  it("does not offer a singular or plural as the misspelling of the other", () => {
+    expect(respell("Service Centre", new Map([["services", 3]]))).toBeNull();
+    expect(respell("Foundries", new Map([["foundry", 3]]))).toBeNull();
+    expect(respell("Switchboards", new Map([["switchboard", 3]]))).toBeNull();
+    expect(respell("Gantry", new Map([["gantries", 3], ["pantry", 3]]))).toBeNull();
+  });
+
   it("never touches a word that is already used more than once", () => {
     const vocab = new Map([["hargraves", 2], ["hargrave", 5]]);
     expect(respell("Hargraves", vocab)).toBeNull();
