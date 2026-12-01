@@ -23,6 +23,7 @@
 
 import { splitRetired } from './retired-sites.js';
 import { knownSuburb } from './au-suburbs.js';
+import { COMMON_WORDS } from './common-words.js';
 
 export type Tier = 'sure' | 'check';
 export type ProposalKind = 'from_address' | 'from_suburb' | 'format' | 'spelling' | 'ai_draft' | 'from_twin';
@@ -227,12 +228,27 @@ function buildVocabulary(rows: readonly SiteRow[]): Map<string, number> {
   return freq;
 }
 
+/** The other number of a word: "service" and "services", "factory" and "factories". */
+function pluralForms(w: string): string[] {
+  const out = [`${w}s`, `${w}es`];
+  if (w.endsWith('y')) out.push(`${w.slice(0, -1)}ies`);
+  if (w.endsWith('ies')) out.push(`${w.slice(0, -3)}y`);
+  if (w.endsWith('es')) out.push(w.slice(0, -2));
+  if (w.endsWith('s')) out.push(w.slice(0, -1));
+  return out;
+}
+
+/** True for an ordinary word, or the singular or plural of one or of a word already in use. */
+function isRealWord(w: string, vocab: ReadonlyMap<string, number>): boolean {
+  return COMMON_WORDS.has(w) || pluralForms(w).some((f) => COMMON_WORDS.has(f) || vocab.has(f));
+}
+
 /** The fixed word and why, or null. Only rare words that sit one or two letters from a well-used word. */
 export function respell(text: string, vocab: ReadonlyMap<string, number>): { fixed: string; changes: Array<{ from: string; to: string; seen: number }> } | null {
   const changes: Array<{ from: string; to: string; seen: number }> = [];
   const fixed = text.replace(WORD_RE, (word) => {
     const w = word.toLowerCase();
-    if ((vocab.get(w) ?? 0) >= 2) return word;
+    if ((vocab.get(w) ?? 0) >= 2 || isRealWord(w, vocab)) return word;
     const limit = w.length >= 8 ? 2 : 1;
     let best: { to: string; seen: number; dist: number } | null = null;
     for (const [cand, seen] of vocab) {
