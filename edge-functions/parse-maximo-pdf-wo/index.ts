@@ -122,7 +122,7 @@ async function callerIsSignedIn(req: Request): Promise<boolean> {
   }
 }
 
-const ANTHROPIC_MODEL = "claude-sonnet-4-5";
+const ANTHROPIC_MODEL = "claude-sonnet-4-6";
 const ANTHROPIC_MAX_TOKENS = 8192;
 // Anthropic's Messages API hard limit for a single PDF document block is 100
 // pages, but the binding constraint in practice is the 200k-token context

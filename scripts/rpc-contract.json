@@ -1,0 +1,376 @@
+{
+  "checkedAt": "2026-12-01",
+  "projects": {
+    "ehow": "ehowgjardagevnrluult",
+    "zaap": "zaapmfdkgedqupfjtchl",
+    "graft": "ufcizhbzohnktykqfdkr",
+    "mep": "gmgivbrlyscwnfflxvkb"
+  },
+  "defaultRequiredOn": [
+    "ehow",
+    "zaap",
+    "graft",
+    "mep"
+  ],
+  "dynamicCallsAllowed": {
+    "eq-platform/packages/eq-intake-demo/src/module/RemediationQueue.tsx": 1
+  },
+  "functions": {
+    "approve_worker_assignment": {
+      "liveOn": [],
+      "knownGap": {
+        "missingOn": [
+          "ehow",
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "approve-worker-assignment edge function; not deployed on ehow (edge-functions/README.md), other projects not checked."
+      }
+    },
+    "eq_add_tenant_trade": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_archive_duplicate_record": {
+      "liveOn": [
+        "ehow"
+      ],
+      "knownGap": {
+        "missingOn": [
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Archive duplicate. Exists on ehow only (eq-shell migration 0421 note)."
+      }
+    },
+    "eq_check_intake_rate_limit": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_commit_batch": {
+      "liveOn": [],
+      "knownGap": {
+        "missingOn": [
+          "ehow",
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "api-intake edge function (not deployed on ehow, others not checked) and a one-off Cards migration script."
+      }
+    },
+    "eq_contact_advisory_adjudicate": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_contact_advisory_summary": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_contact_merge_execute": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_contact_merge_preview": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_duplicate_dismiss": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_duplicate_dismissals_list": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_get_field_importance_overrides": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_increment_intake_rate_limit": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_intake_commit_batch": {
+      "liveOn": [],
+      "knownGap": {
+        "missingOn": [
+          "ehow",
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Fallback save path. Shell passes stageCommit, so its Intake screen does not reach it."
+      }
+    },
+    "eq_intake_commit_qualification": {
+      "liveOn": [],
+      "knownGap": {
+        "missingOn": [
+          "ehow",
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Go/No-Go save. Tab is hidden unless the host passes canQualifyTenders; Shell does not. sql/066 never applied."
+      }
+    },
+    "eq_list_tenant_trades": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_quality_complete_run": {
+      "requiredOn": [
+        "ehow"
+      ],
+      "liveOn": [
+        "ehow"
+      ]
+    },
+    "eq_quality_list_tenants": {
+      "requiredOn": [
+        "ehow"
+      ],
+      "liveOn": [
+        "ehow"
+      ]
+    },
+    "eq_quality_start_run": {
+      "requiredOn": [
+        "ehow"
+      ],
+      "liveOn": [
+        "ehow"
+      ]
+    },
+    "eq_quality_upsert_alert": {
+      "liveOn": [
+        "ehow"
+      ],
+      "knownGap": {
+        "missingOn": [
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Licence expiry alerts. OPEN: not live outside ehow."
+      }
+    },
+    "eq_queue_close_event": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_queue_list": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_queue_open_event": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_queue_resolve": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_read_customers_by_intake": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_read_staff_by_intake": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_remove_tenant_trade": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_reset_field_importance_override": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_set_field_importance_override": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_advisory_adjudicate": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_advisory_flag_pair": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_advisory_summary": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_dupe_usage": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_merge_execute": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_site_merge_preview": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    },
+    "eq_tidy_commit_fixes": {
+      "liveOn": [
+        "ehow"
+      ],
+      "knownGap": {
+        "missingOn": [
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Tidy / Guided tidy / cleanup queue save. Exists on ehow only (eq-shell migration 0429 note). OPEN: screens on other tenants may still offer it."
+      }
+    },
+    "eq_tidy_orphan_check": {
+      "liveOn": [
+        "ehow"
+      ],
+      "knownGap": {
+        "missingOn": [
+          "zaap",
+          "graft",
+          "mep"
+        ],
+        "why": "Broken-link check. OPEN: not live outside ehow."
+      }
+    },
+    "eq_tidy_orphan_check_admin": {
+      "requiredOn": [
+        "ehow"
+      ],
+      "liveOn": [
+        "ehow"
+      ]
+    },
+    "eq_tidy_read_entity_admin": {
+      "requiredOn": [
+        "ehow"
+      ],
+      "liveOn": [
+        "ehow"
+      ]
+    },
+    "eq_tidy_read_entity_columns": {
+      "liveOn": [
+        "ehow",
+        "zaap",
+        "graft",
+        "mep"
+      ]
+    }
+  }
+}

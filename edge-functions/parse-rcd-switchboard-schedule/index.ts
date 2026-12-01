@@ -84,7 +84,7 @@ async function callerIsSignedIn(req: Request): Promise<boolean> {
   }
 }
 
-const ANTHROPIC_MODEL = "claude-sonnet-4-5";
+const ANTHROPIC_MODEL = "claude-sonnet-4-6";
 const ANTHROPIC_MAX_TOKENS = 8192;
 
 // ============================================================================

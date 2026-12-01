@@ -109,3 +109,26 @@ jobs:
 
       - name: Check schemas/ matches eq-platform's vendored copy
         run: node scripts/check-schema-sync.mjs
+
+  # Offline check: every database function the code calls must be recorded as
+  # live in scripts/rpc-contract.json, or carry a written known gap. It needs no
+  # database secrets, so it is only as fresh as that snapshot.
+  rpc-contract:
+    name: Database calls exist live (snapshot)
+    runs-on: ubuntu-latest
+    # scripts/ is at the repo root, not under the workflow's eq-platform default.
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Test the checker
+        run: node --test scripts/check-rpc-contract.test.mjs
+
+      - name: Check database calls against the live snapshot
+        run: node scripts/check-rpc-contract.mjs
