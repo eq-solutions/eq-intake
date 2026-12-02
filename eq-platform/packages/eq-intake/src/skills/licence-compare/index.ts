@@ -225,7 +225,11 @@ export function compareLicences(rows: FileLicenceRow[], snapshot: JvknSnapshot):
     const found = { jvknExpiry, jvknLicenceId: l.id };
     // A blank expiry in the file cannot disagree with anything.
     const fileHasExpiry = r.neverExpires || r.expiryDate !== "";
-    if (!fileHasExpiry || base.fileExpiry === jvknExpiry) {
+    // File says "No expiry" and the platform date is blank: same meaning (Royce, 2026-11-19).
+    const bothOpenEnded = r.neverExpires && !l.neverExpires && l.expiryDate === "";
+    if (bothOpenEnded) {
+      line("match", "file says no expiry and the platform date is blank; treated as the same", found);
+    } else if (!fileHasExpiry || base.fileExpiry === jvknExpiry) {
       line("match", fileHasExpiry ? "type, number and expiry agree" : "found; file has no expiry to compare", found);
     } else {
       line("expiry_differs", "found, but the expiry dates are different", found);

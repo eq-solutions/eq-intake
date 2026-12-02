@@ -22,6 +22,7 @@ const snapshot: JvknSnapshot = {
     { id: "l3", userId: "u2", licenceType: "Working at Heights", licenceNumber: "", expiryDate: "2027-01-15", neverExpires: false },
     { id: "l4", userId: "u2", licenceType: "Working at Heights", licenceNumber: "", expiryDate: "2028-01-15", neverExpires: false },
     { id: "l5", userId: "u2", licenceType: "Induction", licenceNumber: "I9", expiryDate: "", neverExpires: true },
+    { id: "l6", userId: "u1", licenceType: "Site Safety", licenceNumber: "SS1", expiryDate: "", neverExpires: false },
   ],
 };
 
@@ -74,6 +75,13 @@ describe("compareLicences", () => {
       { email: "sam@example.test", licence: "Induction", number: "I9", expiry: "2030-01-01" },
     ]);
     expect(r.lines.map((l) => l.verdict)).toEqual(["match", "match", "duplicate_in_file"]);
+  });
+
+  it("treats file 'No expiry' against a blank platform date as a match, but still flags a real date", () => {
+    const same = run([{ email: "pat@example.test", licence: "Site Safety", number: "SS1", expiry: "No expiry" }]);
+    expect(same.lines[0]!.verdict).toBe("match");
+    const dated = run([{ email: "pat@example.test", licence: "Site Safety", number: "SS1", expiry: "2030-01-01" }]);
+    expect(dated.lines[0]!.verdict).toBe("expiry_differs");
   });
 
   it("flags unknown people and unreadable rows, and counts every verdict", () => {
