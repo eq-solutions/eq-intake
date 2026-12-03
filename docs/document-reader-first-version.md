@@ -97,3 +97,27 @@ Agreed by Royce 2026-12-02. The script is in
 so corrections are made in a spreadsheet the script writes. It only reads the
 database, and nothing is sent to the AI service without `--send-to-ai`. It has
 been run against invented data only.
+
+## Result, header fields only (run 2026-12-03)
+
+`eq-platform/scripts/reader-learning/run.ts` on 10 real supplier quotes, five
+header fields each (quote number, supplier, date, total ex GST, person it is
+addressed to). Quotes, answers and results are kept outside the repo.
+
+| | Without corrections | With corrections |
+|---|---|---|
+| Wrong fields on quotes 4 to 10 (of 35) | 3 | 3 |
+
+**Fail** against the pass mark (1.5 or fewer), so the learning recipe is not
+being built for header fields.
+
+- The three misses: an amount written without `.00` (same value), a shortened
+  supplier name, and a phone number read along with a person's name.
+- Quotes 1 to 3 produced one correction, about how a supplier's name is written.
+  It applied to none of the three misses.
+- Small sample. The right answers were typed up by Claude and not checked line by
+  line by a person.
+- One 9-page quote timed out three times at 120 seconds. The test used its first
+  3 pages.
+- **Not tested:** quote lines. The eq-shell script above (`pnpm
+  supplier-quote:learning`) is the test for those.
