@@ -13,6 +13,7 @@
  * prints what it would do. Needs ANTHROPIC_API_KEY. Writes no database, deploys nothing.
  * Refuses a --dir or --out inside a git repo, so real documents cannot be committed.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { AnthropicProvider } from "../../packages/eq-ai/src/index.js";
@@ -33,6 +34,15 @@ function insideGitRepo(path: string): boolean {
     if (up === dir) return false;
     dir = up;
   }
+}
+
+const TRIES = 2;
+
+/** The error and everything underneath it, so "unknown" says what actually happened. */
+function why(e: unknown): string {
+  const parts: string[] = [];
+  for (let x = e; x instanceof Error; x = x.cause) parts.push(x.message.slice(0, 300));
+  return parts.join(" <- ") || String(e);
 }
 
 async function main(): Promise<number> {
@@ -65,17 +75,35 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  const provider = new AnthropicProvider();
+  const provider = new AnthropicProvider({ timeoutMs: 120_000 }); // real PDFs can take longer than the 30s default
   const schema = targetSchema(fields);
   const read: Read = async (doc, hint) => {
     const bytes = readFileSync(join(dir, doc.id));
-    const res = await provider.extract({
-      targetSchema: schema,
-      documentTypeHint: hint,
-      fileBase64: bytes.toString("base64"),
-      mediaType: MEDIA[extname(doc.id).toLowerCase()]!,
-    });
-    return res.extracted;
+    const t0 = Date.now();
+    const pass = hint.includes("Mistakes made") ? "with recipe" : "plain";
+    // Saved reads let a rerun carry on where the last one stopped. A changed file or hint reads again.
+    const saved = join(out, "reads", `${createHash("sha256").update(bytes).update(hint).digest("hex")}.json`);
+    if (existsSync(saved)) {
+      console.log(`  kept ${doc.id} (${pass}) from an earlier run`);
+      return JSON.parse(readFileSync(saved, "utf8"));
+    }
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await provider.extract({
+          targetSchema: schema,
+          documentTypeHint: hint,
+          fileBase64: bytes.toString("base64"),
+          mediaType: MEDIA[extname(doc.id).toLowerCase()]!,
+        });
+        console.log(`  read ${doc.id} (${pass}) in ${Math.round((Date.now() - t0) / 1000)}s`);
+        mkdirSync(dirname(saved), { recursive: true });
+        writeFileSync(saved, JSON.stringify(res.extracted));
+        return res.extracted;
+      } catch (e) {
+        console.log(`  FAILED ${doc.id} (${pass}) try ${attempt}, ${Math.round((Date.now() - t0) / 1000)}s: ${why(e)}`);
+        if (attempt === TRIES) throw e;
+      }
+    }
   };
 
   const result = await runExperiment(docs, fields, docType, read);
